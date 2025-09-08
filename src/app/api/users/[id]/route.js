@@ -47,7 +47,9 @@ export const DELETE = async (_, { params }) => {
 export const PUT = async (req, { params }) => {
   const { id } = params;
 
-  if (!id) return NextResponse.json({ message: "id хоосон байж болохгүй" }, { status: 400 });
+  if (!id) {
+    return NextResponse.json({ message: "id хоосон байж болохгүй" }, { status: 400 });
+  }
 
   const { lastname, firstname, email, imageUrl } = await req.json();
 
@@ -55,16 +57,22 @@ export const PUT = async (req, { params }) => {
   if (!firstname) return NextResponse.json({ message: "firstname хоосон байж болохгүй" }, { status: 400 });
   if (!email) return NextResponse.json({ message: "email хоосон байж болохгүй" }, { status: 400 });
 
-  const newUser = { id: nanoid(), lastname, firstname, email, imageUrl };
   try {
     const fileData = await fs.readFile(filePath, "utf-8");
     const users = JSON.parse(fileData);
 
     const userIndex = users.findIndex((user) => user.id === id);
+    if (userIndex === -1) {
+      return NextResponse.json({ message: "Хэрэглэгч олдсонгүй" }, { status: 404 });
+    }
 
-    if (userIndex === -1) return NextResponse.json({ message: "Хэрэглэгч олдсонгүй" }, { status: 404 });
-
-    users[userIndex] = { id, lastname, firstname, email, imageUrl };
+    users[userIndex] = {
+      ...users[userIndex],
+      lastname,
+      firstname,
+      email,
+      imageUrl
+    };
 
     await fs.writeFile(filePath, JSON.stringify(users, null, 2));
 
